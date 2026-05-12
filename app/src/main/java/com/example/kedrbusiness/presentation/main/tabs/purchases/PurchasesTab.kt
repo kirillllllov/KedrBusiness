@@ -31,14 +31,12 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.example.kedrbusiness.data.local.entity.PurchasedRawEntity
-import kotlinx.coroutines.launch
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -48,8 +46,6 @@ fun PurchasesTab(
 ) {
     val state by viewModel.state
     val snackbarHostState = remember { SnackbarHostState() }
-    var query by remember { mutableStateOf("") }
-    val scope = rememberCoroutineScope()
 
     LaunchedEffect(state.message) {
         state.message?.let {
@@ -70,11 +66,8 @@ fun PurchasesTab(
     ) { padding ->
         Column(modifier = Modifier.padding(padding).padding(16.dp)) {
             OutlinedTextField(
-                value = query,
-                onValueChange = {
-                    query = it
-                    viewModel.onSearch(it)
-                },
+                value = "",
+                onValueChange = { viewModel.onSearch(it) },
                 modifier = Modifier.fillMaxWidth(),
                 label = { Text("Поиск") }
             )
@@ -87,7 +80,7 @@ fun PurchasesTab(
                     PurchaseCard(
                         item = item,
                         onEdit = { viewModel.onEdit(item.id) },
-                        onDelete = { scope.launch { viewModel.onDelete(item.id) } }
+                        onDelete = { viewModel.onDelete(item.id) }
                     )
                 }
             }

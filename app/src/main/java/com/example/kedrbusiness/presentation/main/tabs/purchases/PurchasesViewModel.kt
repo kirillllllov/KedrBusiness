@@ -7,14 +7,10 @@ import androidx.lifecycle.viewModelScope
 import com.example.kedrbusiness.data.local.entity.PurchasedRawEntity
 import com.example.kedrbusiness.domain.usecase.purchases.DeletePurchaseUseCase
 import com.example.kedrbusiness.domain.usecase.purchases.ObservePurchasesUseCase
+import com.example.kedrbusiness.domain.usecase.purchases.SavePurchaseUseCase
 import dagger.hilt.android.lifecycle.HiltViewModel
-import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.collectLatest
-import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
-import java.util.UUID
 import javax.inject.Inject
 
 data class PurchasesUiState(
@@ -25,6 +21,7 @@ data class PurchasesUiState(
 @HiltViewModel
 class PurchasesViewModel @Inject constructor(
     observePurchasesUseCase: ObservePurchasesUseCase,
+    private val savePurchaseUseCase: SavePurchaseUseCase,
     private val deletePurchaseUseCase: DeletePurchaseUseCase
 ) : ViewModel() {
     private val _state = mutableStateOf(PurchasesUiState())
@@ -41,6 +38,13 @@ class PurchasesViewModel @Inject constructor(
     fun onSearch(query: String) {}
 
     fun onEdit(id: String?) {}
+
+    fun onSave(entity: PurchasedRawEntity) {
+        viewModelScope.launch {
+            savePurchaseUseCase(entity)
+            _state.value = _state.value.copy(message = "Сохранено")
+        }
+    }
 
     fun onDelete(id: String) {
         viewModelScope.launch {
